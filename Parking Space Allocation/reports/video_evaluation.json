@@ -1,0 +1,33 @@
+{
+ "scored_from_fraction": 0.85,
+ "lot_a": {
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "TP": 5454,
+  "TN": 1414,
+  "FP": 0,
+  "FN": 0,
+  "n": 6868,
+  "frames_scored": 101,
+  "frames_total": 679,
+  "frames_with_any_error": 0,
+  "fps_full_pipeline": 10.9
+ },
+ "lot_b": {
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1_score": 1.0,
+  "TP": 3774,
+  "TN": 370,
+  "FP": 0,
+  "FN": 0,
+  "n": 4144,
+  "frames_scored": 74,
+  "frames_total": 498,
+  "frames_with_any_error": 0,
+  "fps_full_pipeline": 10.8
+ }
+}

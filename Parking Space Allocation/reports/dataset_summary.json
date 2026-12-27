@@ -1,0 +1,162 @@
+{
+ "total_images": 24162,
+ "attributes": [
+  "image",
+  "source",
+  "slot_id",
+  "frame",
+  "time_s",
+  "split",
+  "mean_brightness",
+  "contrast",
+  "edge_density",
+  "saturation",
+  "dark_pixel_ratio",
+  "colour_variance",
+  "label"
+ ],
+ "input_features": [
+  "mean_brightness",
+  "contrast",
+  "edge_density",
+  "saturation",
+  "dark_pixel_ratio",
+  "colour_variance"
+ ],
+ "output": "label",
+ "missing_values": 0,
+ "by_split": {
+  "test": {
+   "empty": 800,
+   "occupied": 3134
+  },
+  "train": {
+   "empty": 2881,
+   "occupied": 13859
+  },
+  "val": {
+   "empty": 649,
+   "occupied": 2839
+  }
+ },
+ "by_source": {
+  "cnrpark_overcast": {
+   "empty": 120,
+   "occupied": 114
+  },
+  "cnrpark_rainy": {
+   "empty": 374,
+   "occupied": 68
+  },
+  "cnrpark_sunny": {
+   "empty": 139,
+   "occupied": 402
+  },
+  "external": {
+   "empty": 136,
+   "occupied": 460
+  },
+  "lot_a": {
+   "empty": 2936,
+   "occupied": 12413
+  },
+  "lot_b": {
+   "empty": 625,
+   "occupied": 6375
+  }
+ },
+ "feature_stats": {
+  "mean_brightness": {
+   "empty_mean": 123.468,
+   "occupied_mean": 108.459,
+   "empty_std": 12.843,
+   "occupied_std": 22.766,
+   "separation_cohens_d": 0.81
+  },
+  "contrast": {
+   "empty_mean": 20.626,
+   "occupied_mean": 50.529,
+   "empty_std": 8.148,
+   "occupied_std": 14.263,
+   "separation_cohens_d": 2.57
+  },
+  "edge_density": {
+   "empty_mean": 0.056,
+   "occupied_mean": 0.166,
+   "empty_std": 0.026,
+   "occupied_std": 0.028,
+   "separation_cohens_d": 4.1
+  },
+  "saturation": {
+   "empty_mean": 27.66,
+   "occupied_mean": 44.855,
+   "empty_std": 10.769,
+   "occupied_std": 19.82,
+   "separation_cohens_d": 1.08
+  },
+  "dark_pixel_ratio": {
+   "empty_mean": 0.019,
+   "occupied_mean": 0.223,
+   "empty_std": 0.048,
+   "occupied_std": 0.131,
+   "separation_cohens_d": 2.08
+  },
+  "colour_variance": {
+   "empty_mean": 20.699,
+   "occupied_mean": 50.861,
+   "empty_std": 7.964,
+   "occupied_std": 13.489,
+   "separation_cohens_d": 2.72
+  }
+ },
+ "feature_correlation": {
+  "mean_brightness": {
+   "mean_brightness": 1.0,
+   "contrast": 0.23,
+   "edge_density": -0.19,
+   "saturation": -0.6,
+   "dark_pixel_ratio": -0.61,
+   "colour_variance": 0.22
+  },
+  "contrast": {
+   "mean_brightness": 0.23,
+   "contrast": 1.0,
+   "edge_density": 0.61,
+   "saturation": -0.14,
+   "dark_pixel_ratio": 0.53,
+   "colour_variance": 1.0
+  },
+  "edge_density": {
+   "mean_brightness": -0.19,
+   "contrast": 0.61,
+   "edge_density": 1.0,
+   "saturation": 0.24,
+   "dark_pixel_ratio": 0.44,
+   "colour_variance": 0.63
+  },
+  "saturation": {
+   "mean_brightness": -0.6,
+   "contrast": -0.14,
+   "edge_density": 0.24,
+   "saturation": 1.0,
+   "dark_pixel_ratio": 0.29,
+   "colour_variance": -0.09
+  },
+  "dark_pixel_ratio": {
+   "mean_brightness": -0.61,
+   "contrast": 0.53,
+   "edge_density": 0.44,
+   "saturation": 0.29,
+   "dark_pixel_ratio": 1.0,
+   "colour_variance": 0.52
+  },
+  "colour_variance": {
+   "mean_brightness": 0.22,
+   "contrast": 1.0,
+   "edge_density": 0.63,
+   "saturation": -0.09,
+   "dark_pixel_ratio": 0.52,
+   "colour_variance": 1.0
+  }
+ }
+}

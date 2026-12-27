@@ -1,0 +1,11 @@
+{
+  "_comment": "Ground-truth labels for videos/lot_b.mp4 (498 frames). Occupancy does not change during this clip.",
+  "default": "occupied",
+  "slots": {
+    "B1": [[0, 497, "empty"]],
+    "C1": [[0, 497, "empty"]],
+    "D1": [[0, 497, "empty"]],
+    "F3": [[0, 497, "empty"]],
+    "F8": [[0, 497, "empty"]]
+  }
+}

@@ -1,0 +1,122 @@
+{
+ "model": "models/parking_cnn.keras",
+ "split": "test",
+ "overall": {
+  "accuracy": 0.9969,
+  "precision": 0.999,
+  "recall": 0.9973,
+  "f1_score": 0.9981,
+  "TP": 2923,
+  "TN": 606,
+  "FP": 3,
+  "FN": 8,
+  "n": 3540
+ },
+ "per_source": {
+  "external": {
+   "accuracy": 0.9329,
+   "precision": 0.9752,
+   "recall": 0.9365,
+   "f1_score": 0.9555,
+   "TP": 118,
+   "TN": 35,
+   "FP": 3,
+   "FN": 8,
+   "n": 164
+  },
+  "lot_a": {
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1_score": 1.0,
+   "TP": 1836,
+   "TN": 476,
+   "FP": 0,
+   "FN": 0,
+   "n": 2312
+  },
+  "lot_b": {
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1_score": 1.0,
+   "TP": 969,
+   "TN": 95,
+   "FP": 0,
+   "FN": 0,
+   "n": 1064
+  }
+ },
+ "robustness": {
+  "normal": {
+   "accuracy": 0.9969,
+   "precision": 0.999,
+   "recall": 0.9973,
+   "f1_score": 0.9981,
+   "TP": 2923,
+   "TN": 606,
+   "FP": 3,
+   "FN": 8,
+   "n": 3540
+  },
+  "night (dark)": {
+   "accuracy": 0.6638,
+   "precision": 1.0,
+   "recall": 0.594,
+   "f1_score": 0.7453,
+   "TP": 1741,
+   "TN": 609,
+   "FP": 0,
+   "FN": 1190,
+   "n": 3540
+  },
+  "sun glare": {
+   "accuracy": 0.9944,
+   "precision": 0.9962,
+   "recall": 0.9969,
+   "f1_score": 0.9966,
+   "TP": 2922,
+   "TN": 598,
+   "FP": 11,
+   "FN": 9,
+   "n": 3540
+  },
+  "rain / sensor noise": {
+   "accuracy": 0.9678,
+   "precision": 0.9635,
+   "recall": 0.999,
+   "f1_score": 0.9809,
+   "TP": 2928,
+   "TN": 498,
+   "FP": 111,
+   "FN": 3,
+   "n": 3540
+  },
+  "fog / haze": {
+   "accuracy": 0.9638,
+   "precision": 0.9996,
+   "recall": 0.9567,
+   "f1_score": 0.9777,
+   "TP": 2804,
+   "TN": 608,
+   "FP": 1,
+   "FN": 127,
+   "n": 3540
+  },
+  "motion blur": {
+   "accuracy": 0.9949,
+   "precision": 0.9997,
+   "recall": 0.9942,
+   "f1_score": 0.9969,
+   "TP": 2914,
+   "TN": 608,
+   "FP": 1,
+   "FN": 17,
+   "n": 3540
+  }
+ },
+ "speed": {
+  "images_per_second_incl_preprocessing": 783.2,
+  "ms_per_66_slot_lot_cnn_only": 68.17
+ }
+}

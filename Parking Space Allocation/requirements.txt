@@ -1,0 +1,5 @@
+tensorflow>=2.16        # CNN (Keras). On Windows/Mac/Linux: pip install tensorflow
+opencv-python>=4.8      # computer vision, video and camera input
+numpy>=1.26
+flask>=3.0              # web dashboard
+matplotlib>=3.8         # training curves, confusion matrix

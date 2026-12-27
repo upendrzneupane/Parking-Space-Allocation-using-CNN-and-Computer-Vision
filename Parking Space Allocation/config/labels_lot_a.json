@@ -1,0 +1,20 @@
+{
+  "_comment": "Ground-truth labels for videos/lot_a.mp4 (679 frames). Every slot is 'occupied' unless listed below. Each entry is a list of [start_frame, end_frame, label]; frames inside 'ignore' ranges are transitions (car half-way in/out) and are left out of the dataset.",
+  "default": "occupied",
+  "slots": {
+    "A7":  [[0, 678, "empty"]],
+    "C3":  [[0, 678, "empty"]],
+    "C11": [[0, 678, "empty"]],
+    "D5":  [[0, 678, "empty"]],
+    "D8":  [[0, 678, "empty"]],
+    "D10": [[0, 678, "empty"]],
+    "E7":  [[0, 678, "empty"]],
+    "E9":  [[0, 678, "empty"]],
+    "E11": [[0, 678, "empty"]],
+    "F7":  [[0, 678, "empty"]],
+    "F8":  [[0, 678, "empty"]],
+    "B8":  [[0, 260, "occupied"], [261, 340, "ignore"], [341, 678, "empty"]],
+    "B11": [[0, 90, "occupied"], [91, 170, "ignore"], [171, 678, "empty"]],
+    "E6":  [[0, 110, "occupied"], [111, 210, "ignore"], [211, 678, "empty"]]
+  }
+}

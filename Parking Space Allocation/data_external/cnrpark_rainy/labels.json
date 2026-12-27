@@ -1,0 +1,36 @@
+{
+ "_comment": "CNRPark-EXT camera 1, RAINY (raindrops on the lens), Sat 2015-11-21, hand-labelled. Same format as the overcast labels. The lot is almost empty because it is a Saturday.",
+ "weather": "rainy",
+ "date": "2015-11-21",
+ "camera": 1,
+ "times": [
+  "0740",
+  "0810",
+  "0840",
+  "0910",
+  "0940",
+  "1010",
+  "1040",
+  "1110",
+  "1140",
+  "1210",
+  "1240",
+  "1310",
+  "1340"
+ ],
+ "occupied": {
+  "184": "always",
+  "186": "always",
+  "195": "always",
+  "196": "always",
+  "230": "always",
+  "608": [
+   "1140",
+   "1210",
+   "1240"
+  ]
+ },
+ "ignore": [
+  "185@all"
+ ]
+}

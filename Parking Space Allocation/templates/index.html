@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parking Space Allocation using CNN and Computer Vision</title>
+<style>
+  :root{
+    --bg:#0f1418; --panel:#171e24; --panel2:#1d262d; --line:#2a353e; --text:#e7edf2; --muted:#8a9aa7;
+    --free:#2fbf71; --occ:#e5484d; --res:#3b9eff; --amber:#f5b041;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);background:#121920;position:sticky;top:0;z-index:5}
+  .logo{width:34px;height:34px;border-radius:8px;background:var(--res);display:grid;place-items:center;font-weight:800;color:#08131d;font-size:18px}
+  h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+  h1 small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+  .spacer{flex:1}
+  select,button,input[type=file]{font:inherit;color:var(--text)}
+  select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  .live{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--free);box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:pulse 1.6s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+  main{padding:20px 24px;display:grid;gap:18px;max-width:1500px;margin:auto}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .kpi .val{font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .sub{color:var(--muted);font-size:12px}
+  .kpi.free .val{color:var(--free)} .kpi.occ .val{color:var(--occ)}
+  .bar{height:6px;background:var(--panel2);border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--free),var(--amber),var(--occ));transition:width .6s}
+  .row{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .card h2{font-size:13px;margin:0 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--mono);font-size:11px}
+  .video{width:100%;border-radius:8px;display:block;background:#000;aspect-ratio:16/9;object-fit:contain}
+  .legend{display:flex;gap:16px;margin-top:10px;color:var(--muted);font-size:12px}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+  .alloc{display:grid;gap:12px}
+  .btn{background:var(--res);color:#06121d;border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .08s,filter .2s}
+  .btn:hover{filter:brightness(1.08)} .btn:active{transform:scale(.98)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500;font-size:13px;padding:8px 12px}
+  .ticket{border:1px dashed var(--line);border-radius:10px;padding:14px;display:none}
+  .ticket.show{display:block;animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.96);opacity:0}}
+  .ticket .slot{font-size:46px;font-weight:800;color:var(--res);line-height:1;font-family:var(--mono)}
+  .ticket .meta{color:var(--muted);font-size:12px;margin-top:6px}
+  .ticket.full .slot{color:var(--occ);font-size:20px}
+  svg.map{width:100%;height:auto;background:var(--panel2);border-radius:8px;display:block}
+  svg.map rect.s{rx:3;stroke-width:1.2;transition:fill .4s}
+  svg.map text{font:600 9px var(--mono);fill:#0b1116;pointer-events:none}
+  .events{list-style:none;margin:0;padding:0;max-height:178px;overflow:auto;font-size:13px}
+  .events li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .events time{color:var(--muted);font-family:var(--mono);font-size:12px}
+  .tag{font-size:11px;padding:1px 7px;border-radius:20px;font-weight:600}
+  .tag.vacant{background:rgba(47,191,113,.15);color:var(--free)} .tag.occupied{background:rgba(229,72,77,.15);color:var(--occ)}
+  canvas{width:100%;height:190px;display:block}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .metrics div{background:var(--panel2);border-radius:8px;padding:10px;text-align:center}
+  .metrics b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+  .metrics small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .imgs{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+  .imgs img{width:100%;border-radius:8px;background:#fff}
+  .upload{display:grid;gap:10px;align-content:start}
+  .drop{border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted);cursor:pointer}
+  .drop:hover{border-color:var(--res);color:var(--text)}
+  .result img{width:100%;border-radius:8px;margin-top:8px}
+  .pill{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;height:auto}
+  .seg button.on{border-color:var(--res);color:var(--res)}
+  @media (max-width:1050px){.row{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">P</div>
+  <h1>Parking Space Allocation using CNN and Computer Vision<small>Real-time parking occupancy detection and space allocation</small></h1>
+  <div class="spacer"></div>
+  <div class="live"><span class="dot"></span><span id="liveTxt">LIVE</span></div>
+  <select id="lotSel" aria-label="Parking lot"></select>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi"><div class="label">Total spaces</div><div class="val" id="kTotal">–</div><div class="sub" id="kLot">&nbsp;</div></div>
+    <div class="kpi free"><div class="label">Vacant</div><div class="val" id="kFree">–</div><div class="sub">ready to park</div></div>
+    <div class="kpi occ"><div class="label">Occupied</div><div class="val" id="kOcc">–</div><div class="sub" id="kRes">&nbsp;</div></div>
+    <div class="kpi"><div class="label">Occupancy</div><div class="val" id="kPct">–</div><div class="bar"><i id="kBar" style="width:0"></i></div></div>
+    <div class="kpi"><div class="label">System speed</div><div class="val" id="kFps">–</div><div class="sub" id="kMs">&nbsp;</div></div>
+  </section>
+
+  <section class="row">
+    <div class="card">
+      <h2>Live camera · CNN detection <span class="r" id="offset"></span></h2>
+      <img class="video" id="video" alt="Live parking lot video with detected slots">
+      <div class="legend">
+        <span style="--c:var(--free)">Vacant</span><span style="--c:var(--occ)">Occupied</span><span style="--c:var(--res)">Allocated to you</span>
+      </div>
+    </div>
+    <div style="display:grid;gap:18px;align-content:start">
+      <div class="card alloc">
+        <h2>Find me a parking space</h2>
+        <button class="btn" id="allocBtn">Allocate nearest vacant space</button>
+        <div class="ticket" id="ticket">
+          <div class="meta">Proceed to space</div>
+          <div class="slot" id="tSlot">–</div>
+          <div class="meta" id="tMeta"></div>
+          <div style="margin-top:10px"><button class="btn ghost" id="releaseBtn">Cancel reservation</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Slot map <span class="r" id="mapInfo"></span></h2>
+        <svg class="map" id="map"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card">
+      <h2>Occupancy history <span class="r">stored in parking.db</span></h2>
+      <canvas id="chart"></canvas>
+    </div>
+    <div class="card">
+      <h2>Recent slot changes</h2>
+      <ul class="events" id="events"><li><span class="pill">Waiting for changes…</span></li></ul>
+    </div>
+  </section>
+
+  <section class="row">
+    <div class="card">
+      <h2>CNN model performance <span class="r" id="mInfo"></span></h2>
+      <div class="metrics">
+        <div><b id="mAcc">–</b><small>Accuracy</small></div>
+        <div><b id="mPre">–</b><small>Precision</small></div>
+        <div><b id="mRec">–</b><small>Recall</small></div>
+        <div><b id="mF1">–</b><small>F1-score</small></div>
+      </div>
+      <div class="imgs">
+        <img src="/reports/parking_cnn_confusion_matrix.png" alt="Confusion matrix" onerror="this.style.display='none'">
+        <img src="/reports/parking_cnn_training_curves.png" alt="Training curves" onerror="this.style.display='none'">
+      </div>
+    </div>
+    <div class="card upload">
+      <h2>Test with your own image</h2>
+      <div class="seg">
+        <button class="btn ghost on" data-mode="slot">Single slot photo</button>
+        <button class="btn ghost" data-mode="lot">Whole lot photo</button>
+      </div>
+      <label class="drop" for="file"><span id="dropTxt">Click to choose an image of one parking space</span></label>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="result" id="result"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let LOT = null, MODE = 'slot', history = [];
+
+async function j(url, opt){ const r = await fetch(url, opt); return r.json(); }
+
+async function init(){
+  const lots = await j('/api/lots');
+  lots.forEach(l => $('lotSel').add(new Option(`${l.name} (${l.slots})`, l.key)));
+  $('lotSel').onchange = () => selectLot($('lotSel').value);
+  selectLot(lots[0].key);
+  loadMetrics();
+  setInterval(poll, 1000);
+  setInterval(loadHistory, 3000);
+}
+
+function selectLot(key){
+  LOT = key; $('ticket').className = 'ticket';
+  $('video').src = `/video_feed/${key}`;
+  $('map').innerHTML = ''; mapBuilt = false;
+  poll(); loadHistory();
+}
+
+let mapBuilt = false;
+function buildMap(slots){
+  const xs = slots.flatMap(s => s.points.map(p => p[0])), ys = slots.flatMap(s => s.points.map(p => p[1]));
+  const minX = Math.min(...xs)-10, minY = Math.min(...ys)-10, w = Math.max(...xs)-minX+10, h = Math.max(...ys)-minY+10;
+  const svg = $('map'); svg.setAttribute('viewBox', `${minX} ${minY} ${w} ${h}`);
+  const fs = Math.max(9, Math.min(w, h) / 30);
+  svg.innerHTML = slots.map(s => {
+    const px = s.points.map(p => p[0]), py = s.points.map(p => p[1]);
+    const x = Math.min(...px), y = Math.min(...py), rw = Math.max(...px)-x, rh = Math.max(...py)-y;
+    return `<g id="m_${s.id}"><rect class="s" x="${x+2}" y="${y+2}" width="${rw-4}" height="${rh-4}"></rect>
+            <text x="${x+rw/2}" y="${y+rh/2+fs/3}" text-anchor="middle" style="font-size:${fs}px">${s.id}</text>
+            <title>${s.id}</title></g>`;
+  }).join('');
+  mapBuilt = true;
+}
+
+async function poll(){
+  if(!LOT) return;
+  let d; try { d = await j(`/api/status/${LOT}`); } catch(e){ $('liveTxt').textContent='OFFLINE'; return; }
+  $('liveTxt').textContent = d.error ? 'SOURCE ERROR' : 'LIVE';
+  const s = d.summary;
+  $('kTotal').textContent = s.total; $('kLot').textContent = d.name;
+  $('kFree').textContent = s.vacant; $('kOcc').textContent = s.occupied;
+  $('kPct').textContent = s.occupancy_pct + '%'; $('kBar').style.width = s.occupancy_pct + '%';
+  const nres = Object.keys(d.reserved).length;
+  $('kRes').textContent = nres ? `${nres} space(s) reserved` : 'cars parked';
+  $('kFps').textContent = d.fps ? d.fps.toFixed(0) + ' fps' : '–';
+  $('kMs').textContent = `CNN: ${d.cnn_ms} ms for ${s.total} slots`;
+  $('offset').textContent = `camera shift ${d.camera_offset[0]}, ${d.camera_offset[1]} px`;
+  if(!mapBuilt && d.slots.length) buildMap(d.slots);
+  d.slots.forEach(sl => {
+    const g = document.querySelector(`#m_${CSS.escape(sl.id)} rect`); if(!g) return;
+    const c = sl.reserved ? 'var(--res)' : sl.status === 'vacant' ? 'var(--free)' : sl.status === 'occupied' ? 'var(--occ)' : '#555';
+    g.style.fill = c; g.style.stroke = c;
+    g.parentNode.querySelector('title').textContent = `${sl.id}: ${sl.reserved ? 'reserved' : sl.status} (${(sl.confidence*100).toFixed(1)}% confident)`;
+  });
+  $('mapInfo').textContent = `${s.vacant} vacant`;
+  if(d.highlight == null && $('ticket').classList.contains('show') && !$('ticket').classList.contains('full')) {
+    $('tMeta').textContent = 'Reservation finished (car parked or time expired).';
+  }
+}
+
+$('allocBtn').onclick = async () => {
+  const r = await j(`/api/allocate/${LOT}`, {method:'POST'});
+  const t = $('ticket');
+  if(!r.ok){ t.className = 'ticket show full'; $('tSlot').textContent = r.message; $('tMeta').textContent=''; return; }
+  t.className = 'ticket show'; $('tSlot').textContent = r.slot;
+  $('tMeta').textContent = `Ticket #${r.ticket} · nearest vacant space to the entrance · held for ${r.hold_seconds}s · follow the blue arrow on the video`;
+  t.dataset.slot = r.slot; poll();
+};
+$('releaseBtn').onclick = async () => {
+  const s = $('ticket').dataset.slot; if(!s) return;
+  await j(`/api/release/${LOT}/${s}`, {method:'POST'}); $('ticket').className = 'ticket'; poll();
+};
+
+async function loadHistory(){
+  if(!LOT) return;
+  const d = await j(`/api/history/${LOT}`);
+  history = d.snapshots; drawChart();
+  $('events').innerHTML = d.events.length ? d.events.map(e =>
+    `<li><time>${new Date(e.ts*1000).toLocaleTimeString()}</time><b>${e.slot}</b><span class="tag ${e.status}">${e.status}</span></li>`).join('')
+    : '<li><span class="pill">No changes yet — slots are stable.</span></li>';
+}
+
+function drawChart(){
+  const c = $('chart'), dpr = window.devicePixelRatio || 1;
+  c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const W = c.clientWidth, H = c.clientHeight, P = {l:34, r:10, t:10, b:22};
+  g.clearRect(0,0,W,H);
+  if(history.length < 2){ g.fillStyle='#8a9aa7'; g.font='12px system-ui'; g.fillText('Collecting data…', P.l, H/2); return; }
+  const tot = history[0].vacant + history[0].occupied;
+  const x = i => P.l + i * (W-P.l-P.r) / (history.length-1), y = v => P.t + (1 - v/tot) * (H-P.t-P.b);
+  g.strokeStyle = '#2a353e'; g.fillStyle = '#8a9aa7'; g.font = '11px system-ui';
+  [0, .5, 1].forEach(f => { const yy = y(tot*f); g.beginPath(); g.moveTo(P.l, yy); g.lineTo(W-P.r, yy); g.stroke(); g.fillText(Math.round(tot*f), 4, yy+4); });
+  const line = (key, col) => {
+    g.beginPath(); history.forEach((h,i) => i ? g.lineTo(x(i), y(h[key])) : g.moveTo(x(i), y(h[key])));
+    g.strokeStyle = col; g.lineWidth = 2; g.stroke();
+  };
+  line('occupied', '#e5484d'); line('vacant', '#2fbf71');
+  g.fillStyle='#8a9aa7';
+  g.fillText(new Date(history[0].ts*1000).toLocaleTimeString(), P.l, H-5);
+  const last = new Date(history.at(-1).ts*1000).toLocaleTimeString(); g.fillText(last, W-P.r-g.measureText(last).width, H-5);
+}
+window.addEventListener('resize', drawChart);
+
+async function loadMetrics(){
+  const m = await j('/api/metrics'); if(!m.overall) return;
+  const f = v => (v*100).toFixed(2) + '%';
+  $('mAcc').textContent = f(m.overall.accuracy); $('mPre').textContent = f(m.overall.precision);
+  $('mRec').textContent = f(m.overall.recall); $('mF1').textContent = f(m.overall.f1_score);
+  $('mInfo').textContent = `held-out test set · ${m.overall.n} slot images`;
+}
+
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+  MODE = b.dataset.mode; $('result').innerHTML = '';
+  $('dropTxt').textContent = MODE === 'slot' ? 'Click to choose an image of one parking space'
+    : 'Click to choose a photo of the selected lot (same camera view)';
+});
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  const fd = new FormData(); fd.append('image', f);
+  $('result').innerHTML = '<span class="pill">Running CNN…</span>';
+  if(MODE === 'slot'){
+    const r = await j('/api/classify', {method:'POST', body:fd});
+    $('result').innerHTML = `<div style="display:flex;gap:12px;align-items:center">
+      <img src="${URL.createObjectURL(f)}" style="width:140px;margin:0">
+      <div><span class="tag ${r.label}" style="font-size:14px">${r.label.toUpperCase()}</span>
+      <div class="pill" style="margin-top:6px">P(vacant) = ${r.probabilities.vacant}<br>P(occupied) = ${r.probabilities.occupied}</div></div></div>`;
+  } else {
+    const r = await j(`/api/analyze/${LOT}`, {method:'POST', body:fd});
+    $('result').innerHTML = `<span class="pill">${r.summary.vacant} vacant / ${r.summary.total} spaces</span><img src="${r.image}">`;
+  }
+  e.target.value = '';
+};
+
+init();
+</script>
+</body>
+</html>

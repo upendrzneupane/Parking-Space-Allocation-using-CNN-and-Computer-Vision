@@ -1,0 +1,122 @@
+{
+ "model": "models/parking_cnn_v2.keras",
+ "split": "all",
+ "overall": {
+  "accuracy": 0.7502,
+  "precision": 0.7265,
+  "recall": 0.7688,
+  "f1_score": 0.7471,
+  "TP": 449,
+  "TN": 464,
+  "FP": 169,
+  "FN": 135,
+  "n": 1217
+ },
+ "per_source": {
+  "cnrpark_overcast": {
+   "accuracy": 0.8504,
+   "precision": 0.8911,
+   "recall": 0.7895,
+   "f1_score": 0.8372,
+   "TP": 90,
+   "TN": 109,
+   "FP": 11,
+   "FN": 24,
+   "n": 234
+  },
+  "cnrpark_rainy": {
+   "accuracy": 0.6086,
+   "precision": 0.2193,
+   "recall": 0.6029,
+   "f1_score": 0.3216,
+   "TP": 41,
+   "TN": 228,
+   "FP": 146,
+   "FN": 27,
+   "n": 442
+  },
+  "cnrpark_sunny": {
+   "accuracy": 0.8226,
+   "precision": 0.9636,
+   "recall": 0.791,
+   "f1_score": 0.8689,
+   "TP": 318,
+   "TN": 127,
+   "FP": 12,
+   "FN": 84,
+   "n": 541
+  }
+ },
+ "robustness": {
+  "normal": {
+   "accuracy": 0.7502,
+   "precision": 0.7265,
+   "recall": 0.7688,
+   "f1_score": 0.7471,
+   "TP": 449,
+   "TN": 464,
+   "FP": 169,
+   "FN": 135,
+   "n": 1217
+  },
+  "night (dark)": {
+   "accuracy": 0.8447,
+   "precision": 1.0,
+   "recall": 0.6764,
+   "f1_score": 0.8069,
+   "TP": 395,
+   "TN": 633,
+   "FP": 0,
+   "FN": 189,
+   "n": 1217
+  },
+  "sun glare": {
+   "accuracy": 0.7387,
+   "precision": 0.6997,
+   "recall": 0.7979,
+   "f1_score": 0.7456,
+   "TP": 466,
+   "TN": 433,
+   "FP": 200,
+   "FN": 118,
+   "n": 1217
+  },
+  "rain / sensor noise": {
+   "accuracy": 0.7445,
+   "precision": 0.7495,
+   "recall": 0.7021,
+   "f1_score": 0.725,
+   "TP": 410,
+   "TN": 496,
+   "FP": 137,
+   "FN": 174,
+   "n": 1217
+  },
+  "fog / haze": {
+   "accuracy": 0.7543,
+   "precision": 0.7867,
+   "recall": 0.6695,
+   "f1_score": 0.7234,
+   "TP": 391,
+   "TN": 527,
+   "FP": 106,
+   "FN": 193,
+   "n": 1217
+  },
+  "motion blur": {
+   "accuracy": 0.7436,
+   "precision": 0.7482,
+   "recall": 0.7021,
+   "f1_score": 0.7244,
+   "TP": 410,
+   "TN": 495,
+   "FP": 138,
+   "FN": 174,
+   "n": 1217
+  }
+ },
+ "speed": {
+  "images_per_second_incl_preprocessing": 520.1,
+  "ms_per_66_slot_lot_cnn_only": 78.73
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "model": "models/parking_cnn.keras",
+ "split": "test",
+ "overall": {
+  "accuracy": 0.9947,
+  "precision": 0.9962,
+  "recall": 0.9971,
+  "f1_score": 0.9967,
+  "TP": 3125,
+  "TN": 788,
+  "FP": 12,
+  "FN": 9,
+  "n": 3934
+ },
+ "per_source": {
+  "cnrpark_overcast": {
+   "accuracy": 0.9868,
+   "precision": 1.0,
+   "recall": 0.975,
+   "f1_score": 0.9873,
+   "TP": 39,
+   "TN": 36,
+   "FP": 0,
+   "FN": 1,
+   "n": 76
+  },
+  "cnrpark_rainy": {
+   "accuracy": 0.993,
+   "precision": 0.9667,
+   "recall": 1.0,
+   "f1_score": 0.9831,
+   "TP": 29,
+   "TN": 113,
+   "FP": 1,
+   "FN": 0,
+   "n": 143
+  },
+  "cnrpark_sunny": {
+   "accuracy": 0.9543,
+   "precision": 0.9846,
+   "recall": 0.9552,
+   "f1_score": 0.9697,
+   "TP": 128,
+   "TN": 39,
+   "FP": 2,
+   "FN": 6,
+   "n": 175
+  },
+  "external": {
+   "accuracy": 0.9329,
+   "precision": 0.9323,
+   "recall": 0.9841,
+   "f1_score": 0.9575,
+   "TP": 124,
+   "TN": 29,
+   "FP": 9,
+   "FN": 2,
+   "n": 164
+  },
+  "lot_a": {
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1_score": 1.0,
+   "TP": 1836,
+   "TN": 476,
+   "FP": 0,
+   "FN": 0,
+   "n": 2312
+  },
+  "lot_b": {
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1_score": 1.0,
+   "TP": 969,
+   "TN": 95,
+   "FP": 0,
+   "FN": 0,
+   "n": 1064
+  }
+ },
+ "robustness": {
+  "normal": {
+   "accuracy": 0.9947,
+   "precision": 0.9962,
+   "recall": 0.9971,
+   "f1_score": 0.9967,
+   "TP": 3125,
+   "TN": 788,
+   "FP": 12,
+   "FN": 9,
+   "n": 3934
+  },
+  "night (dark)": {
+   "accuracy": 0.9685,
+   "precision": 0.9849,
+   "recall": 0.9754,
+   "f1_score": 0.9801,
+   "TP": 3057,
+   "TN": 753,
+   "FP": 47,
+   "FN": 77,
+   "n": 3934
+  },
+  "sun glare": {
+   "accuracy": 0.9926,
+   "precision": 0.9971,
+   "recall": 0.9936,
+   "f1_score": 0.9954,
+   "TP": 3114,
+   "TN": 791,
+   "FP": 9,
+   "FN": 20,
+   "n": 3934
+  },
+  "rain / sensor noise": {
+   "accuracy": 0.9916,
+   "precision": 0.999,
+   "recall": 0.9904,
+   "f1_score": 0.9947,
+   "TP": 3104,
+   "TN": 797,
+   "FP": 3,
+   "FN": 30,
+   "n": 3934
+  },
+  "fog / haze": {
+   "accuracy": 0.968,
+   "precision": 0.999,
+   "recall": 0.9608,
+   "f1_score": 0.9795,
+   "TP": 3011,
+   "TN": 797,
+   "FP": 3,
+   "FN": 123,
+   "n": 3934
+  },
+  "motion blur": {
+   "accuracy": 0.9886,
+   "precision": 0.9971,
+   "recall": 0.9885,
+   "f1_score": 0.9928,
+   "TP": 3098,
+   "TN": 791,
+   "FP": 9,
+   "FN": 36,
+   "n": 3934
+  }
+ },
+ "speed": {
+  "images_per_second_incl_preprocessing": 697.1,
+  "ms_per_66_slot_lot_cnn_only": 64.42
+ }
+}
