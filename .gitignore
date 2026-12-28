@@ -3,11 +3,13 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Local data: made again when the program runs (can hold names from reservations)
+parking.db
+parking.db-*
 
 # OS files
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Not uploaded
-Claude outputs/

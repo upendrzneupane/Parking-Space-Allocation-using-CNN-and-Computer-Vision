@@ -61,7 +61,7 @@ class ParkingDetector:
         return self.status
 
     # -------------------------------------------------------------- drawing
-    def draw(self, frame, highlight=None, show_ids=True):
+    def draw(self, frame, highlight=None, show_ids=True, reserved=()):
         out = frame.copy()
         overlay = frame.copy()
         dx, dy = self.offset
@@ -71,7 +71,7 @@ class ParkingDetector:
                 continue
             pts = (s["_pts"] + np.array([dx, dy], np.float32)).astype(np.int32)
             col = GREEN if st["status"] == "vacant" else RED
-            if s["id"] == highlight:
+            if s["id"] == highlight or (s["id"] in reserved and st["status"] == "vacant"):
                 col = BLUE
             cv2.fillPoly(overlay, [pts], col)
             cv2.polylines(out, [pts], True, col, 2)
@@ -89,7 +89,7 @@ class ParkingDetector:
                 cv2.arrowedLine(out, tuple(int(v) for v in ent),
                                 (int(s["center"][0] + dx), int(s["center"][1] + dy)), BLUE, 3, tipLength=0.04)
         status = self.status
-        free = sum(1 for v in status.values() if v["status"] == "vacant")
+        free = sum(1 for k, v in status.items() if v["status"] == "vacant" and k not in reserved)
         total = len(self.lot["slots"])
         banner = f"Free: {free}/{total}"
         cv2.rectangle(out, (0, 0), (int(330 * scale * 1.4) + 40, int(48 * scale * 1.4) + 10), (30, 30, 30), -1)

@@ -71,6 +71,37 @@
   .seg{display:flex;gap:6px}
   .seg button{flex:1;height:auto}
   .seg button.on{border-color:var(--res);color:var(--res)}
+  /* slot cards, reservations and A4 paper set-up */
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+  .filters button{background:transparent;border:1px solid var(--line);border-radius:20px;color:var(--muted);padding:3px 11px;font-size:12px;cursor:pointer}
+  .filters button.on{border-color:var(--res);color:var(--res)}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;max-height:430px;overflow:auto}
+  .slotc{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--c,#555);border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+  .slotc .top{display:flex;align-items:center;gap:8px}
+  .slotc .top b{font:700 17px var(--mono)}
+  .slotc .badge{margin-left:auto;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;color:#08131d;background:var(--c,#777)}
+  .slotc .info{color:var(--muted);font-size:12px;min-height:17px;overflow-wrap:anywhere}
+  .slotc button{padding:7px 10px;font-size:13px;border-radius:8px}
+  .st-VACANT{--c:var(--free)} .st-OCCUPIED{--c:var(--occ)} .st-RESERVED{--c:var(--res)} .st-UNKNOWN{--c:#7b8791}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(760px,94vw);max-height:92vh;overflow:auto}
+  dialog.small{width:min(400px,94vw)}
+  dialog::backdrop{background:rgba(5,9,12,.7)}
+  dialog h3{margin:0 0 6px;font-size:17px} dialog p{margin:0 0 12px;color:var(--muted)}
+  dialog label.f{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+  dialog input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;color:var(--text)}
+  dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  dialog .btn{padding:10px 16px;font-size:14px}
+  .err{color:#ff8a8d;font-size:13px;min-height:18px}
+  .a4bar{display:none;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .a4bar.show{display:flex}
+  .a4bar .msg{flex:1 1 220px;color:var(--muted);font-size:13px}
+  .a4bar .btn{padding:9px 14px;font-size:14px}
+  #capImg{width:100%;max-height:44vh;object-fit:contain;border-radius:8px;background:#0b0f12}
+  .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:12px 0}
+  .pick label{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  .pick select{margin-left:auto;padding:4px 6px}
+  .modes label{display:flex;gap:9px;align-items:flex-start;padding:7px 0} .modes small{color:var(--muted);display:block}
+  :is(button,select,input):focus-visible{outline:2px solid var(--res);outline-offset:2px}
   @media (max-width:1050px){.row{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -97,7 +128,15 @@
       <h2>Live camera · CNN detection <span class="r" id="offset"></span></h2>
       <img class="video" id="video" alt="Live parking lot video with detected slots">
       <div class="legend">
-        <span style="--c:var(--free)">Vacant</span><span style="--c:var(--occ)">Occupied</span><span style="--c:var(--res)">Allocated to you</span>
+        <span style="--c:var(--free)">Vacant</span><span style="--c:var(--occ)">Occupied</span><span style="--c:var(--res)">Reserved / allocated to you</span>
+      </div>
+      <div class="a4bar" id="a4bar">
+        <span class="msg" id="a4msg"></span>
+        <label class="pill">Camera <select id="camSel" aria-label="Camera number"><option>0</option><option>1</option><option>2</option><option>3</option></select></label>
+        <button class="btn" id="a4auto" hidden>Back to automatic</button>
+        <button class="btn ghost" id="a4start">Set up by hand</button>
+        <button class="btn" id="a4cap" hidden>Capture slots</button>
+        <button class="btn ghost" id="a4stop" hidden>Cancel</button>
       </div>
     </div>
     <div style="display:grid;gap:18px;align-content:start">
@@ -116,6 +155,12 @@
         <svg class="map" id="map"></svg>
       </div>
     </div>
+  </section>
+
+  <section class="card">
+    <h2>Parking slots and reservations
+      <span class="filters" id="filters"><button class="on" data-f="ALL">All</button><button data-f="VACANT">Vacant</button><button data-f="RESERVED">Reserved</button><button data-f="OCCUPIED">Occupied</button></span></h2>
+    <div class="slots" id="slots"></div>
   </section>
 
   <section class="row">
@@ -156,17 +201,57 @@
   </section>
 </main>
 
+<dialog id="resDlg" class="small"><form method="dialog" id="resForm">
+  <h3>Reserve slot <span id="resSlot"></span></h3>
+  <p>The slot stays reserved until you cancel it.</p>
+  <label class="f">Your name<input type="text" id="resName" maxlength="40" required autocomplete="name"></label>
+  <label class="f">Vehicle number (optional)<input type="text" id="resVeh" maxlength="20"></label>
+  <div class="err" id="resErr" role="alert"></div>
+  <div class="acts"><button type="button" class="btn ghost" data-close>Close</button><button class="btn">RESERVE</button></div>
+</form></dialog>
+
+<dialog id="canDlg" class="small"><form method="dialog" id="canForm">
+  <h3>Cancel reservation of <span id="canSlot"></span></h3>
+  <p>Enter the 6-character code that was shown when the slot was reserved.</p>
+  <label class="f">Reservation code<input type="text" id="canCode" maxlength="6" required autocomplete="off" style="text-transform:uppercase"></label>
+  <div class="err" id="canErr" role="alert"></div>
+  <div class="acts"><button type="button" class="btn ghost" data-close>Close</button><button class="btn">Cancel reservation</button></div>
+</form></dialog>
+
+<dialog id="okDlg" class="small">
+  <h3>Slot <span id="okSlot"></span> is reserved</h3>
+  <p>Keep this code. You need it to cancel from another browser.</p>
+  <div class="ticket show"><div class="slot" id="okCode"></div></div>
+  <div class="acts"><button type="button" class="btn" data-close>Done</button></div>
+</dialog>
+
+<dialog id="capDlg">
+  <h3>Are these slots correct?</h3>
+  <p>Untick an area that is not a parking slot. The slot type is only a label for drivers.</p>
+  <img id="capImg" alt="Detected parking slots on your paper">
+  <div class="pick" id="pick"></div>
+  <div class="modes" id="modes">
+    <label><input type="radio" name="map" value="paper" checked><span>Vehicles stand on the paper<small>For words, photos and model cars. The slots follow the paper when it moves.</small></span></label>
+    <label><input type="radio" name="map" value="view"><span>The paper is a plan of the whole camera view<small>The paper is stretched over the picture. Take it away afterwards. The camera must not move.</small></span></label>
+  </div>
+  <div class="err" id="capErr" role="alert"></div>
+  <div class="acts"><button type="button" class="btn ghost" id="capAgain">Try again</button><button type="button" class="btn" id="capOk">Confirm and start monitoring</button></div>
+</dialog>
+
 <script>
 const $ = id => document.getElementById(id);
-let LOT = null, MODE = 'slot', history = [];
+const history_ = window.history;
+let LOT = null, MODE = 'slot', history = [], wasOffline = false;
 
 async function j(url, opt){ const r = await fetch(url, opt); return r.json(); }
 
 async function init(){
   const lots = await j('/api/lots');
-  lots.forEach(l => $('lotSel').add(new Option(`${l.name} (${l.slots})`, l.key)));
+  lots.forEach(l => $('lotSel').add(new Option(l.key === 'a4_camera' ? l.name : `${l.name} (${l.slots})`, l.key)));
   $('lotSel').onchange = () => selectLot($('lotSel').value);
-  selectLot(lots[0].key);
+  const want = new URLSearchParams(location.search).get('lot');
+  const first = lots.some(l => l.key === want) ? want : lots[0].key;
+  $('lotSel').value = first; selectLot(first);
   loadMetrics();
   setInterval(poll, 1000);
   setInterval(loadHistory, 3000);
@@ -174,12 +259,13 @@ async function init(){
 
 function selectLot(key){
   LOT = key; $('ticket').className = 'ticket';
+  history_.replaceState(null, '', '?lot=' + key);            // F5 stays on the same lot
   $('video').src = `/video_feed/${key}`;
-  $('map').innerHTML = ''; mapBuilt = false;
+  $('map').innerHTML = ''; mapBuilt = false; $('slots').innerHTML = ''; $('a4bar').classList.remove('show');
   poll(); loadHistory();
 }
 
-let mapBuilt = false;
+let mapBuilt = false, mapLayout = null;
 function buildMap(slots){
   const xs = slots.flatMap(s => s.points.map(p => p[0])), ys = slots.flatMap(s => s.points.map(p => p[1]));
   const minX = Math.min(...xs)-10, minY = Math.min(...ys)-10, w = Math.max(...xs)-minX+10, h = Math.max(...ys)-minY+10;
@@ -197,25 +283,33 @@ function buildMap(slots){
 
 async function poll(){
   if(!LOT) return;
-  let d; try { d = await j(`/api/status/${LOT}`); } catch(e){ $('liveTxt').textContent='OFFLINE'; return; }
+  const asked = LOT;
+  let d; try { d = await j(`/api/status/${LOT}`); } catch(e){ $('liveTxt').textContent='OFFLINE'; wasOffline = true; return; }
+  if(asked !== LOT) return;                       // another lot was chosen in the meantime
+  if(wasOffline){ wasOffline = false; $('video').src = `/video_feed/${LOT}?t=${Date.now()}`; }   // app was started again
   $('liveTxt').textContent = d.error ? 'SOURCE ERROR' : 'LIVE';
   const s = d.summary;
   $('kTotal').textContent = s.total; $('kLot').textContent = d.name;
   $('kFree').textContent = s.vacant; $('kOcc').textContent = s.occupied;
   $('kPct').textContent = s.occupancy_pct + '%'; $('kBar').style.width = s.occupancy_pct + '%';
   const nres = Object.keys(d.reserved).length;
+  showSlots(d); showA4(d);
+  const booked = d.slots.filter(x => x.reservation).length;
+  $('kFree').textContent = d.slots.filter(x => x.status === 'vacant' && !x.reservation).length;
+  if(booked) $('kRes').textContent = `${booked + nres} space(s) reserved`; else
   $('kRes').textContent = nres ? `${nres} space(s) reserved` : 'cars parked';
   $('kFps').textContent = d.fps ? d.fps.toFixed(0) + ' fps' : '–';
   $('kMs').textContent = `CNN: ${d.cnn_ms} ms for ${s.total} slots`;
   $('offset').textContent = `camera shift ${d.camera_offset[0]}, ${d.camera_offset[1]} px`;
+  if(mapLayout !== d.layout_id){ mapBuilt = false; $('map').innerHTML = ''; mapLayout = d.layout_id; }
   if(!mapBuilt && d.slots.length) buildMap(d.slots);
   d.slots.forEach(sl => {
     const g = document.querySelector(`#m_${CSS.escape(sl.id)} rect`); if(!g) return;
-    const c = sl.reserved ? 'var(--res)' : sl.status === 'vacant' ? 'var(--free)' : sl.status === 'occupied' ? 'var(--occ)' : '#555';
+    const c = sl.reservation && sl.status !== 'occupied' ? 'var(--res)' : sl.reserved ? 'var(--res)' : sl.status === 'vacant' ? 'var(--free)' : sl.status === 'occupied' ? 'var(--occ)' : '#555';
     g.style.fill = c; g.style.stroke = c;
-    g.parentNode.querySelector('title').textContent = `${sl.id}: ${sl.reserved ? 'reserved' : sl.status} (${(sl.confidence*100).toFixed(1)}% confident)`;
+    g.parentNode.querySelector('title').textContent = `${sl.id}: ${sl.state === 'RESERVED' ? 'reserved' : sl.status}${sl.vehicle ? ', ' + sl.vehicle : ''} (${(sl.confidence*100).toFixed(1)}% confident)`;
   });
-  $('mapInfo').textContent = `${s.vacant} vacant`;
+  $('mapInfo').textContent = `${$('kFree').textContent} vacant`;
   if(d.highlight == null && $('ticket').classList.contains('show') && !$('ticket').classList.contains('full')) {
     $('tMeta').textContent = 'Reservation finished (car parked or time expired).';
   }
@@ -232,6 +326,119 @@ $('allocBtn').onclick = async () => {
 $('releaseBtn').onclick = async () => {
   const s = $('ticket').dataset.slot; if(!s) return;
   await j(`/api/release/${LOT}/${s}`, {method:'POST'}); $('ticket').className = 'ticket'; poll();
+};
+
+/* ---------- slot cards and reservations ---------- */
+let FILTER = 'ALL', CODES = {}, lastD = null;
+try { CODES = JSON.parse(localStorage.getItem('parkingCodes') || '{}'); } catch(e){}
+const saveCodes = () => { try { localStorage.setItem('parkingCodes', JSON.stringify(CODES)); } catch(e){} };
+const codeKey = slot => `${LOT}/${lastD.layout_id}/${slot}`;
+const post = (url, body) => j(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+const VNAME = {car:'Car', bike:'Bike', vehicle:'Vehicle (type not sure)'};
+
+function showSlots(d){
+  lastD = d;
+  const box = $('slots'), ids = d.slots.map(s => s.id).join('|') + '#' + d.layout_id;
+  if(box.dataset.ids !== ids || !box.children.length){
+    box.dataset.ids = ids; box.innerHTML = '';
+    d.slots.forEach(s => {
+      const c = document.createElement('div'); c.className = 'slotc'; c.dataset.id = s.id;
+      c.innerHTML = '<div class="top"><b></b><span class="pill"></span><span class="badge"></span></div><div class="info"></div><button class="btn"></button>';
+      c.querySelector('b').textContent = s.id;
+      c.querySelector('.pill').textContent = s.type && s.type !== 'any' ? `for ${s.type}s` : '';
+      c.querySelector('button').onclick = () => slotClick(s.id);
+      box.append(c);
+    });
+    if(!d.slots.length) box.innerHTML = '<span class="pill">No slots yet. Show your drawn paper to the camera.</span>';
+  }
+  d.slots.forEach((s, i) => {
+    const c = box.children[i], r = s.reservation, b = c.querySelector('button'), hold = s.reserved && !r;
+    c.className = `slotc st-${s.state}`; c.hidden = FILTER !== 'ALL' && s.state !== FILTER;
+    c.style.display = c.hidden ? 'none' : '';
+    c.querySelector('.badge').textContent = s.state;
+    const info = [];
+    if(s.state === 'OCCUPIED') info.push((s.vehicle ? VNAME[s.vehicle] : 'Vehicle detected') + (s.seen_as === 'text' ? ' (written)' : ''));
+    if(r) info.push(`Reserved by ${r.name}${r.vehicle_no ? ' (' + r.vehicle_no + ')' : ''} since ${new Date(r.since*1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}`);
+    if(hold) info.push(`Allocated, ${d.reserved[s.id] ?? 0} s left`);
+    c.querySelector('.info').textContent = info.join(' · ') || (s.state === 'VACANT' ? 'Available' : 'Waiting for the camera');
+    b.style.display = r || s.state === 'VACANT' ? '' : 'none';
+    b.className = r ? 'btn ghost' : 'btn'; b.textContent = r ? 'Cancel reservation' : 'RESERVE';
+  });
+}
+document.querySelectorAll('#filters button').forEach(b => b.onclick = () => {
+  FILTER = b.dataset.f; document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  if(lastD) showSlots(lastD);
+});
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+let SLOT = null;
+async function slotClick(id){
+  SLOT = id; const s = lastD.slots.find(x => x.id === id);
+  if(!s.reservation){
+    $('resSlot').textContent = id; $('resErr').textContent = ''; $('resDlg').showModal(); $('resName').focus(); return;
+  }
+  const known = CODES[codeKey(id)];
+  if(known){
+    const r = await post(`/api/cancel_reservation/${LOT}/${encodeURIComponent(id)}`, {code: known});
+    delete CODES[codeKey(id)]; saveCodes();
+    if(r.ok){ poll(); return; }
+  }
+  $('canSlot').textContent = id; $('canErr').textContent = ''; $('canCode').value = ''; $('canDlg').showModal();
+}
+$('resForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await post(`/api/reserve/${LOT}/${encodeURIComponent(SLOT)}`, {name: $('resName').value, vehicle_no: $('resVeh').value});
+  if(!r.ok){ $('resErr').textContent = r.message; poll(); return; }
+  CODES[codeKey(SLOT)] = r.code; saveCodes();
+  $('resDlg').close(); $('okSlot').textContent = SLOT; $('okCode').textContent = r.code; $('okDlg').showModal(); poll();
+};
+$('canForm').onsubmit = async e => {
+  e.preventDefault();
+  const r = await post(`/api/cancel_reservation/${LOT}/${encodeURIComponent(SLOT)}`, {code: $('canCode').value});
+  if(!r.ok){ $('canErr').textContent = r.message; return; }
+  $('canDlg').close(); poll();
+};
+
+/* ---------- slot set-up with an A4 paper ---------- */
+function showA4(d){
+  const a = d.a4; $('a4bar').classList.toggle('show', !!a); if(!a) return;
+  const on = a.setup.active, sel = $('camSel');
+  $('a4start').hidden = on; $('a4cap').hidden = $('a4stop').hidden = !on;
+  if(document.activeElement !== sel){
+    if(![...sel.options].some(o => o.value === a.source)) sel.add(new Option(a.source, a.source));
+    sel.value = a.source;
+  }
+  $('a4auto').hidden = on || a.mapping === 'auto';
+  $('a4msg').textContent = d.error ? d.error + '. Choose another camera or close other programs that use it.'
+    : on ? (a.setup.slots ? `Paper found with ${a.setup.slots} slot(s). Hold it still and press Capture slots.`
+         : a.setup.paper ? 'Paper found, but no closed slot yet. Use thick black lines and closed boxes.'
+         : 'Show the whole white paper to the camera.')
+    : a.hint ? a.hint + '.'
+    : !a.configured ? 'Show your drawn paper to the camera. The slots and their status appear by themselves.'
+    : a.waiting ? 'Take the paper away to start the monitoring.'
+    : !a.paper_visible ? 'The paper is not visible. The last status is kept. Show the paper again or a new one.' : a.mapping === 'auto' ? 'Automatic: CAR, BIKE or a vehicle photo in a box = occupied, empty box = vacant.' : 'Monitoring your slots.';
+}
+const setup = body => post('/api/a4/setup', body);
+$('a4start').onclick = async () => { await setup({active: true}); poll(); };
+$('a4auto').onclick = async () => { await setup({auto: true, active: false}); poll(); };
+$('a4stop').onclick = async () => { await setup({active: false}); poll(); };
+$('camSel').onchange = async () => { const r = await setup({source: $('camSel').value}); $('camSel').blur(); if(!r.ok) alert(r.message); poll(); };
+$('a4cap').onclick = async () => {
+  const r = await post('/api/a4/capture', {});
+  if(!r.ok){ alert(r.message); return; }
+  $('capImg').src = r.image;
+  $('pick').innerHTML = r.slots.map(id => `<label><input type="checkbox" checked value="${id}"><b>${id}</b>
+    <select aria-label="Type of ${id}"><option value="any">Any</option><option value="car">Car</option><option value="bike">Bike</option></select></label>`).join('');
+  $('capErr').textContent = r.active_reservations ? `${r.active_reservations} reservation(s) of the old slots will be released.` : '';
+  $('capDlg').showModal();
+};
+$('capAgain').onclick = () => $('capDlg').close();
+$('capOk').onclick = async () => {
+  const slots = {};
+  document.querySelectorAll('#pick label').forEach(l => { const c = l.querySelector('input'); if(c.checked) slots[c.value] = l.querySelector('select').value; });
+  const r = await post('/api/a4/confirm', {slots, mapping: document.querySelector('input[name=map]:checked').value});
+  if(!r.ok){ $('capErr').textContent = r.message; return; }
+  $('capDlg').close(); poll(); loadHistory();
 };
 
 async function loadHistory(){

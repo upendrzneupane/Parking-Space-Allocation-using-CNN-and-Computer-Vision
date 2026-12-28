@@ -20,12 +20,13 @@ echo ===========================================================
 echo   Parking Space Allocation using CNN and Computer Vision
 echo ===========================================================
 echo   1. Start web dashboard (demo videos)
-echo   2. Start web dashboard with WEBCAM (uses Lot A layout)
+echo   2. Start web dashboard with WEBCAM (Live Tracking - show your paper)
 echo   3. Draw parking slots for my webcam (slot picker)
 echo   4. Desktop detection window - Lot A video
 echo   5. Desktop detection window - Lot B video
 echo   6. Show model accuracy (evaluate on test set)
 echo   7. Full real-time pipeline evaluation on videos
+echo   8. Start web dashboard with WEBCAM (old way: fixed Lot A layout)
 echo   0. Exit
 echo.
 set /p choice=Choose an option:
@@ -35,6 +36,10 @@ if "%choice%"=="1" (
   python app.py
 )
 if "%choice%"=="2" (
+  start "" http://127.0.0.1:5000/?lot=a4_camera
+  python app.py
+)
+if "%choice%"=="8" (
   start "" http://127.0.0.1:5000
   python app.py --source lot_a=0
 )

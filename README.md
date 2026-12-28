@@ -187,6 +187,40 @@ Video frames are split by **time**, not at random, so test images never come fro
    python -m tools.evaluate
    ```
 
+## 5a. Live Tracking: slots drawn on a white paper
+
+Double-click `run_menu.bat` and choose **2**, or run `python app.py` and select **Live Tracking** at the top right. Then only show the paper to the camera. No button is needed.
+
+1. Draw closed boxes with a **thick black pen** on white A4 paper. Every closed box becomes one slot (S1, S2, S3 ...).
+2. Show the paper to the camera. After a few seconds the slots and their status appear.
+
+| In the box | Status |
+|---|---|
+| nothing | VACANT (green) |
+| the written word CAR or BIKE | OCCUPIED (red), Car or Bike |
+| a photo or a model of a car or bike | OCCUPIED (red), Car or Bike |
+| something else that looks like a vehicle, or a word that cannot be read | OCCUPIED (red), Vehicle (type not sure) |
+| empty and reserved in the dashboard | RESERVED (blue) |
+
+- A new drawing is noticed automatically. The same drawing keeps its slot numbers and reservations when it is moved, taken away and shown again. **A different drawing releases the old reservations.**
+- When the paper is taken away, the last status is kept.
+- Leave a small white gap between a photo and the black lines. The type of a vehicle is recognised best from the side or at a slant, not from straight above.
+- **Set up by hand** under the video is optional: it lets you leave out a box, or use the drawing as a plan of the whole camera view.
+- **Reservation:** press RESERVE on an empty slot, enter a name and keep the code (needed to cancel from another browser).
+
+| Part | File |
+|---|---|
+| Paper, lines and slot detection, paper tracking | `src/a4_slots.py` |
+| Automatic start, optional set-up by hand | `src/a4_setup.py` |
+| Car / bike detector (YOLOX-S, Apache-2.0, trained on COCO) | `src/vehicle.py`, `models/vehicle_yolox_s.onnx` |
+| Reads the words CAR / BIKE (CRNN from the OpenCV Zoo, Apache-2.0) | `src/words.py`, `models/text_reader_crnn.onnx` |
+| Slot status from detector + words + project CNN + consecutive frames | `src/manual_detector.py` |
+| Reservations and saved slots (new tables, old tables unchanged) | `src/database.py` |
+
+Both extra models run inside OpenCV, no extra library is needed. The project CNN has two classes (empty, occupied) and does **not** separate cars and bikes.
+
+Options: `python app.py --a4-source 1` (another camera), `python app.py --strict-vehicles` (do not count things whose type is not sure). Tests: `pip install pytest`, then `python -m pytest tests`.
+
 ## 6. Rebuilding everything from scratch
 ```bash
 python -m tools.build_dataset            # ~2 min  -> dataset/ (23k images)
